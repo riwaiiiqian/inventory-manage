@@ -1,0 +1,31 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    gateway:
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origin-patterns: '*'
+            allowed-methods: '*'
+            allowed-headers: '*'
+            allow-credentials: true
+      routes:
+        - id: auth-service
+          uri: http://localhost:8081
+          predicates:
+            - Path=/api/auth/**
+        - id: record-service
+          uri: http://localhost:8082
+          predicates:
+            - Path=/api/trade/**,/api/home/**,/api/report/**
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+

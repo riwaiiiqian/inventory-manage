@@ -1,0 +1,288 @@
+.page {
+  min-height: 100vh;
+  padding: 40px 28px 132px;
+  background: #eef2f6;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+}
+
+.eyebrow,
+.title,
+.mode-title,
+.mode-desc,
+.stat-value,
+.stat-label,
+.stat-hint,
+.section-head,
+.record-title,
+.record-desc,
+.tab {
+  display: block;
+}
+
+.eyebrow {
+  color: #64748b;
+  font-size: 24px;
+}
+
+.title {
+  margin-top: 10px;
+  color: #0f172a;
+  font-size: 42px;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+.round-button,
+.filter-button {
+  display: grid;
+  place-items: center;
+  color: #0f172a;
+  background: #ffffff;
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08);
+}
+
+.round-button {
+  width: 88px;
+  height: 88px;
+  border-radius: 28px;
+  font-size: 42px;
+}
+
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.mode-card {
+  min-height: 176px;
+  padding: 24px;
+  background: #ffffff;
+  border: 2px solid transparent;
+  border-radius: 24px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.07);
+}
+
+.mode-card.active {
+  border-color: #2563eb;
+}
+
+.mode-icon {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  margin-bottom: 18px;
+  color: #2563eb;
+  background: #eff6ff;
+  border-radius: 18px;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.mode-title {
+  color: #111827;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.mode-desc {
+  margin-top: 8px;
+  color: #64748b;
+  font-size: 22px;
+  line-height: 1.4;
+}
+
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 78px;
+  padding: 0 18px;
+  margin-bottom: 28px;
+  background: #ffffff;
+  border-radius: 22px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+}
+
+.search-icon,
+.search-placeholder {
+  color: #94a3b8;
+  font-size: 26px;
+}
+
+.search-placeholder {
+  flex: 1;
+}
+
+.filter-button {
+  width: 58px;
+  height: 58px;
+  border-radius: 18px;
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 26px 2px 16px;
+  color: #111827;
+  font-size: 30px;
+  font-weight: 800;
+}
+
+.section-link {
+  color: #64748b;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.card-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.stat-card {
+  min-height: 158px;
+  padding: 22px 18px;
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+}
+
+.stat-card.home {
+  border-top: 6px solid #22c55e;
+}
+
+.stat-value {
+  color: #0f172a;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 0;
+}
+
+.stat-label {
+  margin-top: 14px;
+  color: #64748b;
+  font-size: 22px;
+}
+
+.stat-hint {
+  margin-top: 10px;
+  color: #2563eb;
+  font-size: 20px;
+}
+
+.record-list {
+  display: grid;
+  gap: 16px;
+}
+
+.record-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 104px;
+  padding: 18px;
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+}
+
+.thumb {
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  color: #2563eb;
+  background: #eff6ff;
+  border-radius: 18px;
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.record-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.record-title {
+  overflow: hidden;
+  color: #111827;
+  font-size: 28px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.record-desc {
+  margin-top: 8px;
+  overflow: hidden;
+  color: #64748b;
+  font-size: 22px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trend {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  color: #16a34a;
+  background: #dcfce7;
+  border-radius: 16px;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.trend.warn {
+  color: #b45309;
+  background: #fef3c7;
+}
+
+.tabbar {
+  position: fixed;
+  right: 28px;
+  bottom: 24px;
+  left: 28px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: center;
+  min-height: 92px;
+  padding: 0 14px;
+  background: #ffffff;
+  border-radius: 30px;
+  box-shadow: 0 18px 44px rgba(15, 23, 42, 0.18);
+}
+
+.tab {
+  color: #64748b;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.tab.active {
+  color: #2563eb;
+}
+
+.tab.center {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  margin: 0 auto;
+  color: #ffffff;
+  background: #2563eb;
+  border-radius: 24px;
+}
+

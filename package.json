@@ -1,0 +1,15 @@
+{
+  "name": "inventory-manage-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix miniapp-taro run dev",
+    "dev:h5": "npm --prefix miniapp-taro run dev:h5",
+    "dev:miniapp": "npm --prefix miniapp-taro run dev:weapp",
+    "dev:weapp": "npm --prefix miniapp-taro run dev:weapp",
+    "build:h5": "npm --prefix miniapp-taro run build:h5",
+    "build:miniapp": "npm --prefix miniapp-taro run build:weapp",
+    "dev:admin": "npm --prefix admin-web run dev",
+    "build:admin": "npm --prefix admin-web run build"
+  }
+}
