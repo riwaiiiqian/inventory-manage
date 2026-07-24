@@ -3,8 +3,7 @@ export default defineAppConfig({
   window: {
     backgroundTextStyle: 'light',
     navigationBarBackgroundColor: '#f1f5f9',
-    navigationBarTitleText: '个人库存记录',
+    navigationBarTitleText: '库存小记',
     navigationBarTextStyle: 'black'
   }
 });
-

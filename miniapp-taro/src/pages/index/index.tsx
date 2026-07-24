@@ -1,11 +1,52 @@
-import { View, Text, Button } from '@tarojs/components';
+import { useEffect, useMemo, useState } from 'react';
+import { View, Text, Button, Input } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import './index.scss';
 
-const tradeCards = [
-  { label: '库存金额', value: '¥42,860', hint: '+8.2%' },
-  { label: '今日销售', value: '¥1,280', hint: '+12%' },
-  { label: '低库存', value: '6', hint: '需补货' }
+const { buildPurchasePayload, parseMoneyInput, parseQuantityInput } = require('./purchase-utils');
+
+type DashboardCard = {
+  label: string;
+  value: string;
+  trend: string;
+};
+
+type RecentRecord = {
+  title: string;
+  type: string;
+  amount: string;
+  time: string;
+};
+
+type DashboardResponse = {
+  cards?: DashboardCard[];
+  recentRecords?: RecentRecord[];
+};
+
+type ProductSnapshot = {
+  id: string;
+  name: string;
+  model?: string;
+  stock: number;
+  costPrice: number;
+};
+
+type PurchaseForm = {
+  productName: string;
+  productModel: string;
+  supplierName: string;
+  quantity: string;
+  unitCost: string;
+  note: string;
+};
+
+const API_BASE = 'http://127.0.0.1:8082';
+
+const defaultTradeCards: DashboardCard[] = [
+  { label: '库存金额', value: '¥0', trend: '等待入库' },
+  { label: '今日销售', value: '¥0', trend: '待接入' },
+  { label: '总库存', value: '0', trend: '0 个商品' },
+  { label: '采购记录', value: '0', trend: '已入库' }
 ];
 
 const homeCards = [
@@ -14,10 +55,8 @@ const homeCards = [
   { label: '快过期', value: '5', hint: '7 天内' }
 ];
 
-const records = [
-  { title: '蓝牙耳机', desc: '销售出库 · ¥299', trend: 'up' },
-  { title: '咖啡豆', desc: '厨房 · 2 袋 · 待补货', trend: 'warn' },
-  { title: '手机支架', desc: '采购入库 · ¥560', trend: 'up' }
+const defaultRecords: RecentRecord[] = [
+  { title: '还没有采购记录', type: '采购入库', amount: '去新增', time: '' }
 ];
 
 const quickActions = ['采购入库', '销售出库', '新增家庭物品', '新增提醒'];
@@ -39,7 +78,175 @@ function showReservedToast(title: string) {
   });
 }
 
+function initialPurchaseForm(): PurchaseForm {
+  return {
+    productName: '',
+    productModel: '',
+    supplierName: '',
+    quantity: '1',
+    unitCost: '',
+    note: ''
+  };
+}
+
+function productIdFromName(name: string, model: string, products: ProductSnapshot[]) {
+  const trimmedName = name.trim();
+  const trimmedModel = model.trim();
+  const existingProduct = products.find(
+    (product) => product.name.trim() === trimmedName && (product.model || '').trim() === trimmedModel
+  );
+  if (existingProduct) {
+    return existingProduct.id;
+  }
+
+  const normalizedName = trimmedName
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^\w\u4e00-\u9fa5-]/g, '');
+  const normalizedModel = trimmedModel
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^\w\u4e00-\u9fa5-]/g, '');
+
+  if (normalizedName && normalizedModel) {
+    return `p-${normalizedName}-${normalizedModel}`;
+  }
+
+  return normalizedName ? `p-${normalizedName}` : `p-${Date.now()}`;
+}
+
 export default function Index() {
+  const [tradeCards, setTradeCards] = useState<DashboardCard[]>(defaultTradeCards);
+  const [recentRecords, setRecentRecords] = useState<RecentRecord[]>(defaultRecords);
+  const [products, setProducts] = useState<ProductSnapshot[]>([]);
+  const [isPurchaseOpen, setIsPurchaseOpen] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [purchaseForm, setPurchaseForm] = useState<PurchaseForm>(initialPurchaseForm);
+
+  const unitCost = useMemo(() => {
+    const cost = parseMoneyInput(purchaseForm.unitCost);
+    if (!Number.isFinite(cost)) {
+      return 0;
+    }
+    return Math.max(cost, 0);
+  }, [purchaseForm.unitCost]);
+
+  const purchaseTotal = useMemo(() => {
+    const quantity = parseQuantityInput(purchaseForm.quantity);
+    if (!Number.isInteger(quantity) || quantity <= 0 || unitCost <= 0) {
+      return 0;
+    }
+    return quantity * unitCost;
+  }, [purchaseForm.quantity, unitCost]);
+
+  const loadTradeDashboard = async () => {
+    try {
+      const [dashboardResult, productResult] = await Promise.all([
+        Taro.request<DashboardResponse>({
+          url: `${API_BASE}/api/trade/dashboard`,
+          method: 'GET'
+        }),
+        Taro.request<ProductSnapshot[]>({
+          url: `${API_BASE}/api/trade/products`,
+          method: 'GET'
+        })
+      ]);
+
+      if (dashboardResult.statusCode >= 200 && dashboardResult.statusCode < 300) {
+        setTradeCards(dashboardResult.data.cards?.length ? dashboardResult.data.cards : defaultTradeCards);
+        setRecentRecords(
+          dashboardResult.data.recentRecords?.length ? dashboardResult.data.recentRecords : defaultRecords
+        );
+      }
+
+      if (productResult.statusCode >= 200 && productResult.statusCode < 300) {
+        setProducts(Array.isArray(productResult.data) ? productResult.data : []);
+      }
+    } catch (error) {
+      setTradeCards(defaultTradeCards);
+      setRecentRecords(defaultRecords);
+    }
+  };
+
+  useEffect(() => {
+    void loadTradeDashboard();
+  }, []);
+
+  const updatePurchaseForm = (field: keyof PurchaseForm, value: string) => {
+    setPurchaseForm((current) => ({
+      ...current,
+      [field]: value
+    }));
+  };
+
+  const openPurchaseForm = () => {
+    setPurchaseForm(initialPurchaseForm());
+    setIsPurchaseOpen(true);
+  };
+
+  const closePurchaseForm = () => {
+    if (isSubmitting) {
+      return;
+    }
+    setIsPurchaseOpen(false);
+  };
+
+  const submitPurchase = async () => {
+    const productName = purchaseForm.productName.trim();
+    const productModel = purchaseForm.productModel.trim();
+    const quantity = parseQuantityInput(purchaseForm.quantity);
+    const unitCostValue = parseMoneyInput(purchaseForm.unitCost);
+
+    if (!productName) {
+      Taro.showToast({ title: '先填商品名称', icon: 'none' });
+      return;
+    }
+
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      Taro.showToast({ title: '数量要大于 0', icon: 'none' });
+      return;
+    }
+
+    if (!Number.isFinite(unitCostValue) || unitCostValue <= 0) {
+      Taro.showToast({ title: '购买单价要大于 0', icon: 'none' });
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      const payload = buildPurchasePayload({
+        ...purchaseForm,
+        productId: productIdFromName(productName, productModel, products)
+      });
+      const result = await Taro.request({
+        url: `${API_BASE}/api/trade/purchases`,
+        method: 'POST',
+        header: {
+          'content-type': 'application/json'
+        },
+        data: payload
+      });
+
+      if (result.statusCode < 200 || result.statusCode >= 300) {
+        throw new Error(`request failed: ${result.statusCode}`);
+      }
+    } catch (error) {
+      Taro.showToast({
+        title: '入库失败，请检查后端 8082',
+        icon: 'none',
+        duration: 1800
+      });
+      return;
+    } finally {
+      setIsSubmitting(false);
+    }
+
+    setIsPurchaseOpen(false);
+    setPurchaseForm(initialPurchaseForm());
+    Taro.showToast({ title: '采购入库成功', icon: 'success' });
+    void loadTradeDashboard();
+  };
+
   const handleQuickAdd = () => {
     Taro.showActionSheet({
       itemList: quickActions
@@ -47,11 +254,14 @@ export default function Index() {
       .then((result) => {
         const action = quickActions[result.tapIndex];
 
-        if (!action) {
+        if (action === '采购入库') {
+          openPurchaseForm();
           return;
         }
 
-        showReservedToast(action);
+        if (action) {
+          showReservedToast(action);
+        }
       })
       .catch((error) => {
         if (isCancelError(error)) {
@@ -99,7 +309,7 @@ export default function Index() {
         <Text className="search-icon">⌕</Text>
         <Text className="search-placeholder">搜索商品、物品、单据</Text>
         <Button className="filter-button" onClick={() => showReservedToast('筛选')}>
-          ☷
+          ≡
         </Button>
       </View>
 
@@ -107,12 +317,12 @@ export default function Index() {
         <Text>买卖概览</Text>
         <Text className="section-link">查看</Text>
       </View>
-      <View className="card-row">
+      <View className="card-row trade">
         {tradeCards.map((card) => (
           <View className="stat-card" key={card.label}>
             <Text className="stat-value">{card.value}</Text>
             <Text className="stat-label">{card.label}</Text>
-            <Text className="stat-hint">{card.hint}</Text>
+            <Text className="stat-hint">{card.trend}</Text>
           </View>
         ))}
       </View>
@@ -136,19 +346,112 @@ export default function Index() {
         <Text className="section-link">全部</Text>
       </View>
       <View className="record-list">
-        {records.map((record) => (
-          <View className="record-card" key={record.title}>
+        {recentRecords.map((record) => (
+          <View className="record-card" key={`${record.title}-${record.time || record.amount}`}>
             <View className="thumb">{record.title.slice(0, 1)}</View>
             <View className="record-main">
               <Text className="record-title">{record.title}</Text>
-              <Text className="record-desc">{record.desc}</Text>
+              <Text className="record-desc">
+                {record.type} · {record.amount}
+              </Text>
             </View>
-            <Text className={record.trend === 'warn' ? 'trend warn' : 'trend'}>
-              {record.trend === 'warn' ? '!' : '↗'}
-            </Text>
+            <Text className="trend">↗</Text>
           </View>
         ))}
       </View>
+
+      {isPurchaseOpen && (
+        <View className="sheet-mask">
+          <View className="purchase-sheet">
+            <View className="sheet-head">
+              <View>
+                <Text className="sheet-eyebrow">买卖模式</Text>
+                <Text className="sheet-title">采购入库</Text>
+              </View>
+              <Button className="sheet-close" onClick={closePurchaseForm}>
+                ×
+              </Button>
+            </View>
+
+            <View className="form-grid">
+              <View className="field">
+                <Text className="field-label">商品名称</Text>
+                <Input
+                  className="field-input"
+                  placeholder="例如 蓝牙耳机"
+                  value={purchaseForm.productName}
+                  onInput={(event) => updatePurchaseForm('productName', event.detail.value)}
+                />
+              </View>
+
+              <View className="field">
+                <Text className="field-label">型号</Text>
+                <Input
+                  className="field-input"
+                  placeholder="例如 BH-2026"
+                  value={purchaseForm.productModel}
+                  onInput={(event) => updatePurchaseForm('productModel', event.detail.value)}
+                />
+              </View>
+
+              <View className="field">
+                <Text className="field-label">供应商</Text>
+                <Input
+                  className="field-input"
+                  placeholder="可不填"
+                  value={purchaseForm.supplierName}
+                  onInput={(event) => updatePurchaseForm('supplierName', event.detail.value)}
+                />
+              </View>
+
+              <View className="field compact">
+                <Text className="field-label">数量</Text>
+                <Input
+                  className="field-input"
+                  type="number"
+                  value={purchaseForm.quantity}
+                  onInput={(event) => updatePurchaseForm('quantity', event.detail.value)}
+                />
+              </View>
+
+              <View className="field compact">
+                <Text className="field-label">购买单价</Text>
+                <Input
+                  className="field-input"
+                  type="digit"
+                  placeholder="例如 199"
+                  value={purchaseForm.unitCost}
+                  onInput={(event) => updatePurchaseForm('unitCost', event.detail.value)}
+                />
+              </View>
+
+              <View className="field full">
+                <Text className="field-label">备注</Text>
+                <Input
+                  className="field-input"
+                  placeholder="批次、颜色、渠道等"
+                  value={purchaseForm.note}
+                  onInput={(event) => updatePurchaseForm('note', event.detail.value)}
+                />
+              </View>
+            </View>
+
+            <View className="purchase-summary">
+              <Text>本次购买金额</Text>
+              <Text className="summary-amount">¥{purchaseTotal.toFixed(2)}</Text>
+            </View>
+
+            <View className="sheet-actions">
+              <Button className="ghost-button" onClick={closePurchaseForm}>
+                取消
+              </Button>
+              <Button className="primary-button" loading={isSubmitting} onClick={submitPurchase}>
+                确认入库
+              </Button>
+            </View>
+          </View>
+        </View>
+      )}
 
       <View className="tabbar">
         <Text className="tab active">首页</Text>
@@ -162,4 +465,3 @@ export default function Index() {
     </View>
   );
 }
-

@@ -1,27 +1,91 @@
 package com.example.inventory.record.api;
 
+import com.example.inventory.record.trade.PurchaseRecord;
+import com.example.inventory.record.trade.PurchaseRequest;
+import com.example.inventory.record.trade.PurchaseService;
+import com.example.inventory.record.trade.ProductSnapshot;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
+import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+@CrossOrigin
 @RestController
 @RequestMapping("/api/trade")
 public class TradeController {
+    private final PurchaseService purchaseService;
+
+    public TradeController(PurchaseService purchaseService) {
+        this.purchaseService = purchaseService;
+    }
+
     @GetMapping("/dashboard")
     public Map<String, Object> dashboard() {
+        List<ProductSnapshot> products = purchaseService.products();
+        List<PurchaseRecord> purchases = purchaseService.purchases();
+        int totalStock = 0;
+        double inventoryValue = 0;
+        for (ProductSnapshot product : products) {
+            totalStock += product.getStock();
+            inventoryValue += product.getStock() * product.getCostPrice();
+        }
+
         return ResponseData.map(
                 "cards", ResponseData.list(
-                        ResponseData.map("label", "库存金额", "value", "¥42,860", "trend", "+8.2%"),
-                        ResponseData.map("label", "今日销售", "value", "¥1,280", "trend", "+12.0%"),
-                        ResponseData.map("label", "低库存", "value", "6", "trend", "需要补货"),
-                        ResponseData.map("label", "待入库", "value", "3", "trend", "采购中")
+                        ResponseData.map("label", "库存金额", "value", "¥" + Math.round(inventoryValue), "trend", "实时"),
+                        ResponseData.map("label", "今日销售", "value", "¥0", "trend", "待接入"),
+                        ResponseData.map("label", "总库存", "value", String.valueOf(totalStock), "trend", products.size() + " 个商品"),
+                        ResponseData.map("label", "采购记录", "value", String.valueOf(purchases.size()), "trend", "已入库")
                 ),
-                "recentRecords", ResponseData.list(
-                        ResponseData.map("title", "蓝牙耳机", "type", "销售出库", "amount", "¥299", "time", "09:40"),
-                        ResponseData.map("title", "手机支架", "type", "采购入库", "amount", "¥560", "time", "昨天"),
-                        ResponseData.map("title", "Type-C 数据线", "type", "库存调整", "amount", "12 件", "time", "周一")
-                )
+                "recentRecords", recentPurchaseRecords(purchases)
         );
+    }
+
+    @GetMapping("/products")
+    public List<ProductSnapshot> products() {
+        return purchaseService.products();
+    }
+
+    @GetMapping("/purchases")
+    public List<PurchaseRecord> purchases() {
+        return purchaseService.purchases();
+    }
+
+    @PostMapping("/purchases")
+    public PurchaseRecord createPurchase(@RequestBody PurchaseRequest request) {
+        return purchaseService.createPurchase(request);
+    }
+
+    @GetMapping("/stock-records")
+    public List<?> stockRecords() {
+        return purchaseService.stockRecords();
+    }
+
+    private List<Map<String, Object>> recentPurchaseRecords(List<PurchaseRecord> purchases) {
+        List<Map<String, Object>> records = new ArrayList<Map<String, Object>>();
+        for (PurchaseRecord purchase : purchases) {
+            records.add(ResponseData.map(
+                    "title", joinTitle(purchase.getProductName(), purchase.getProductModel()),
+                    "type", "采购入库",
+                    "amount", "¥" + Math.round(purchase.getTotalAmount()),
+                    "time", purchase.getCreatedAt() == null ? "" : purchase.getCreatedAt().toString()
+            ));
+            if (records.size() >= 5) {
+                break;
+            }
+        }
+        return records;
+    }
+
+    private String joinTitle(String productName, String productModel) {
+        if (productModel == null || productModel.trim().isEmpty()) {
+            return productName;
+        }
+        return productName + " " + productModel;
     }
 }
