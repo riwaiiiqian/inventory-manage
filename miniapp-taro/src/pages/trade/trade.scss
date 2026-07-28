@@ -1,0 +1,384 @@
+.trade-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 32px 28px 56px;
+  background: #eef2f6;
+}
+
+.trade-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+
+.trade-header-main {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.trade-back {
+  display: grid;
+  flex: 0 0 58px;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  color: #0f172a;
+  background: #ffffff;
+  border-radius: 18px;
+  font-size: 44px;
+  line-height: 1;
+}
+
+.trade-eyebrow,
+.trade-title,
+.trade-section-head,
+.trade-section-meta,
+.trade-search-icon,
+.product-name,
+.product-model,
+.product-time,
+.product-stock,
+.product-price,
+.product-total,
+.movement-title,
+.movement-desc,
+.movement-change,
+.movement-after,
+.history-summary,
+.history-title,
+.history-order,
+.history-amount,
+.history-grid,
+.history-note,
+.empty-state,
+.trade-error {
+  display: block;
+}
+
+.trade-eyebrow {
+  color: #64748b;
+  font-size: 20px;
+  white-space: nowrap;
+}
+
+.trade-title {
+  margin-top: 6px;
+  color: #0f172a;
+  font-size: 40px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.small-action,
+.load-more {
+  margin: 0;
+  padding: 0 18px;
+  color: #1d4ed8;
+  background: #eff6ff;
+  border-radius: 16px;
+  font-size: 22px;
+  line-height: 64px;
+}
+
+.small-action {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.small-action::after,
+.load-more::after {
+  border: none;
+}
+
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.summary-card {
+  min-height: 120px;
+  padding: 18px 14px;
+  box-sizing: border-box;
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+}
+
+.summary-card.warning {
+  border-top: 5px solid #f59e0b;
+}
+
+.summary-value {
+  display: block;
+  overflow: hidden;
+  color: #0f172a;
+  font-size: 26px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.summary-label {
+  display: block;
+  margin-top: 12px;
+  color: #64748b;
+  font-size: 20px;
+}
+
+.trade-search {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 0 18px;
+  margin-top: 22px;
+  background: #ffffff;
+  border-radius: 20px;
+}
+
+.trade-search-icon {
+  color: #94a3b8;
+  font-size: 30px;
+}
+
+.trade-search-input {
+  flex: 1;
+  min-width: 0;
+  color: #0f172a;
+  font-size: 24px;
+}
+
+.trade-error {
+  padding: 14px 16px;
+  margin-top: 18px;
+  color: #b91c1c;
+  background: #fef2f2;
+  border-radius: 16px;
+  font-size: 20px;
+}
+
+.trade-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 28px 2px 14px;
+  color: #111827;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.trade-section-meta {
+  color: #64748b;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.product-list,
+.movement-list,
+.history-list {
+  display: grid;
+  gap: 14px;
+}
+
+.product-card,
+.movement-row,
+.history-card {
+  background: #ffffff;
+  border-radius: 20px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+}
+
+.product-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 136px;
+  padding: 18px;
+}
+
+.product-mark,
+.movement-mark {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  color: #2563eb;
+  background: #eff6ff;
+  border-radius: 18px;
+  font-size: 26px;
+  font-weight: 900;
+}
+
+.product-main,
+.movement-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.product-name,
+.movement-title,
+.history-title {
+  overflow: hidden;
+  color: #111827;
+  font-size: 25px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-model,
+.movement-desc,
+.history-order {
+  margin-top: 6px;
+  overflow: hidden;
+  color: #64748b;
+  font-size: 19px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product-time {
+  margin-top: 7px;
+  color: #94a3b8;
+  font-size: 18px;
+}
+
+.product-values,
+.movement-values {
+  flex: 0 0 auto;
+  text-align: right;
+}
+
+.product-stock {
+  color: #16a34a;
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.product-stock.low {
+  color: #d97706;
+}
+
+.product-price,
+.product-total,
+.movement-after {
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 18px;
+}
+
+.product-total {
+  color: #1d4ed8;
+}
+
+.movement-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+}
+
+.movement-mark {
+  width: 54px;
+  height: 54px;
+  color: #15803d;
+  background: #dcfce7;
+  font-size: 22px;
+}
+
+.movement-change {
+  color: #16a34a;
+  font-size: 25px;
+  font-weight: 900;
+}
+
+.empty-state {
+  padding: 34px 20px;
+  color: #94a3b8;
+  background: #ffffff;
+  border-radius: 20px;
+  font-size: 22px;
+  text-align: center;
+}
+
+.history-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  color: #475569;
+  background: #ffffff;
+  border-radius: 18px;
+  font-size: 22px;
+}
+
+.history-card {
+  padding: 20px;
+}
+
+.history-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.history-title {
+  max-width: 430px;
+}
+
+.history-amount {
+  flex: 0 0 auto;
+  color: #1d4ed8;
+  font-size: 27px;
+  font-weight: 900;
+}
+
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  padding-top: 16px;
+  margin-top: 16px;
+  color: #475569;
+  border-top: 1px solid #e2e8f0;
+  font-size: 20px;
+}
+
+.history-note {
+  padding: 12px 14px;
+  margin-top: 14px;
+  color: #64748b;
+  background: #f8fafc;
+  border-radius: 14px;
+  font-size: 19px;
+}
+
+.load-more {
+  width: 100%;
+  margin-top: 20px;
+  text-align: center;
+}
+
+@media (max-width: 420px) {
+  .summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-card {
+    min-height: auto;
+  }
+
+  .product-card {
+    align-items: flex-start;
+  }
+
+  .product-values {
+    max-width: 120px;
+  }
+}

@@ -1,6 +1,7 @@
 package com.example.inventory.record.api;
 
 import com.example.inventory.record.trade.PurchaseRecord;
+import com.example.inventory.record.trade.PurchasePage;
 import com.example.inventory.record.trade.PurchaseRequest;
 import com.example.inventory.record.trade.PurchaseService;
 import com.example.inventory.record.trade.ProductSnapshot;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 @CrossOrigin
@@ -52,8 +54,11 @@ public class TradeController {
     }
 
     @GetMapping("/purchases")
-    public List<PurchaseRecord> purchases() {
-        return purchaseService.purchases();
+    public PurchasePage purchases(
+            @RequestParam(value = "page", defaultValue = "1") int page,
+            @RequestParam(value = "size", defaultValue = "20") int size
+    ) {
+        return purchaseService.purchasePage(page, size);
     }
 
     @PostMapping("/purchases")

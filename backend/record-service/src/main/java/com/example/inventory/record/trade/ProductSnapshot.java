@@ -1,5 +1,7 @@
 package com.example.inventory.record.trade;
 
+import java.time.LocalDateTime;
+
 public class ProductSnapshot {
     private String id;
     private String name;
@@ -8,6 +10,7 @@ public class ProductSnapshot {
     private int warningStock;
     private double costPrice;
     private double salePrice;
+    private LocalDateTime latestInboundAt;
 
     public ProductSnapshot() {
     }
@@ -76,5 +79,13 @@ public class ProductSnapshot {
 
     public void setSalePrice(double salePrice) {
         this.salePrice = salePrice;
+    }
+
+    public LocalDateTime getLatestInboundAt() {
+        return latestInboundAt;
+    }
+
+    public void setLatestInboundAt(LocalDateTime latestInboundAt) {
+        this.latestInboundAt = latestInboundAt;
     }
 }

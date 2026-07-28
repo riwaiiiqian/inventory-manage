@@ -46,6 +46,20 @@ function describeTradeRequestError(error) {
   return '入库失败，请检查后端 8082';
 }
 
+async function requestWithFallback(apiBases, request) {
+  let lastError;
+
+  for (const base of apiBases) {
+    try {
+      return await request(base);
+    } catch (error) {
+      lastError = error;
+    }
+  }
+
+  throw lastError || new Error('No trade API base is available');
+}
+
 function buildPurchasePayload(form) {
   const quantity = parseQuantityInput(form.quantity);
   const unitCost = parseMoneyInput(form.unitCost);
@@ -66,5 +80,6 @@ module.exports = {
   describeTradeRequestError,
   getTradeApiBases,
   parseMoneyInput,
-  parseQuantityInput
+  parseQuantityInput,
+  requestWithFallback
 };

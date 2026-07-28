@@ -1,5 +1,5 @@
 export default defineAppConfig({
-  pages: ['pages/index/index'],
+  pages: ['pages/index/index', 'pages/trade/inventory', 'pages/trade/history'],
   window: {
     backgroundTextStyle: 'light',
     navigationBarBackgroundColor: '#f1f5f9',

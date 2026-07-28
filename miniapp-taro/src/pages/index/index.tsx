@@ -3,7 +3,13 @@ import { View, Text, Button, Input } from '@tarojs/components';
 import Taro from '@tarojs/taro';
 import './index.scss';
 
-const { buildPurchasePayload, parseMoneyInput, parseQuantityInput } = require('./purchase-utils');
+const {
+  buildPurchasePayload,
+  describeTradeRequestError,
+  parseMoneyInput,
+  parseQuantityInput
+} = require('./purchase-utils');
+import { requestTradeApi } from '../trade/trade-api';
 
 type DashboardCard = {
   label: string;
@@ -39,8 +45,6 @@ type PurchaseForm = {
   unitCost: string;
   note: string;
 };
-
-const API_BASE = 'http://127.0.0.1:8082';
 
 const defaultTradeCards: DashboardCard[] = [
   { label: '库存金额', value: '¥0', trend: '等待入库' },
@@ -142,26 +146,20 @@ export default function Index() {
   const loadTradeDashboard = async () => {
     try {
       const [dashboardResult, productResult] = await Promise.all([
-        Taro.request<DashboardResponse>({
-          url: `${API_BASE}/api/trade/dashboard`,
+        requestTradeApi<DashboardResponse>('/api/trade/dashboard', {
           method: 'GET'
         }),
-        Taro.request<ProductSnapshot[]>({
-          url: `${API_BASE}/api/trade/products`,
+        requestTradeApi<ProductSnapshot[]>('/api/trade/products', {
           method: 'GET'
         })
       ]);
 
-      if (dashboardResult.statusCode >= 200 && dashboardResult.statusCode < 300) {
-        setTradeCards(dashboardResult.data.cards?.length ? dashboardResult.data.cards : defaultTradeCards);
-        setRecentRecords(
-          dashboardResult.data.recentRecords?.length ? dashboardResult.data.recentRecords : defaultRecords
-        );
-      }
+      setTradeCards(dashboardResult.data.cards?.length ? dashboardResult.data.cards : defaultTradeCards);
+      setRecentRecords(
+        dashboardResult.data.recentRecords?.length ? dashboardResult.data.recentRecords : defaultRecords
+      );
 
-      if (productResult.statusCode >= 200 && productResult.statusCode < 300) {
-        setProducts(Array.isArray(productResult.data) ? productResult.data : []);
-      }
+      setProducts(Array.isArray(productResult.data) ? productResult.data : []);
     } catch (error) {
       setTradeCards(defaultTradeCards);
       setRecentRecords(defaultRecords);
@@ -218,21 +216,16 @@ export default function Index() {
         ...purchaseForm,
         productId: productIdFromName(productName, productModel, products)
       });
-      const result = await Taro.request({
-        url: `${API_BASE}/api/trade/purchases`,
+      await requestTradeApi('/api/trade/purchases', {
         method: 'POST',
         header: {
           'content-type': 'application/json'
         },
         data: payload
       });
-
-      if (result.statusCode < 200 || result.statusCode >= 300) {
-        throw new Error(`request failed: ${result.statusCode}`);
-      }
     } catch (error) {
       Taro.showToast({
-        title: '入库失败，请检查后端 8082',
+        title: describeTradeRequestError(error),
         icon: 'none',
         duration: 1800
       });
@@ -280,6 +273,14 @@ export default function Index() {
     showReservedToast('扫码录入');
   };
 
+  const openInventory = () => {
+    void Taro.navigateTo({ url: '/pages/trade/inventory' });
+  };
+
+  const openHistory = () => {
+    void Taro.navigateTo({ url: '/pages/trade/history' });
+  };
+
   return (
     <View className="page">
       <View className="hero">
@@ -315,7 +316,7 @@ export default function Index() {
 
       <View className="section-head">
         <Text>买卖概览</Text>
-        <Text className="section-link">查看</Text>
+        <Text className="section-link" onClick={openInventory}>查看</Text>
       </View>
       <View className="card-row trade">
         {tradeCards.map((card) => (
@@ -343,7 +344,7 @@ export default function Index() {
 
       <View className="section-head">
         <Text>最近记录</Text>
-        <Text className="section-link">全部</Text>
+        <Text className="section-link" onClick={openHistory}>全部</Text>
       </View>
       <View className="record-list">
         {recentRecords.map((record) => (
@@ -455,7 +456,7 @@ export default function Index() {
 
       <View className="tabbar">
         <Text className="tab active">首页</Text>
-        <Text className="tab">库存</Text>
+        <Text className="tab" onClick={openInventory}>库存</Text>
         <Text className="tab center" onClick={handleScan}>
           扫码
         </Text>
