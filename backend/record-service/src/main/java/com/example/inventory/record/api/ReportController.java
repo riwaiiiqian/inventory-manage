@@ -35,7 +35,7 @@ public class ReportController {
                         ResponseData.map("name", "数码", "value", 22),
                         ResponseData.map("name", "药品", "value", 14)
                 ),
-                "alerts", ResponseData.list("6 个商品低库存", "5 个家庭物品快过期", "9 个家庭物品建议补货")
+                "alerts", ResponseData.list("6 件物品低库存", "5 个家庭物品快过期", "9 个家庭物品建议补货")
         );
     }
 }

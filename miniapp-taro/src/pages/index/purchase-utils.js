@@ -75,10 +75,41 @@ function buildPurchasePayload(form) {
   };
 }
 
+function getRecentRecordIcon(record) {
+  if (record && record.empty) {
+    return '记';
+  }
+  if (record && record.type === '销售出库') {
+    return '出';
+  }
+  if (record && record.type === '采购入库') {
+    return '入';
+  }
+  return '记';
+}
+
+function findLatestPurchaseForProduct(records, productId) {
+  return records
+    .filter((record) => record && record.productId === productId)
+    .slice()
+    .sort((left, right) => {
+      const leftTime = left.createdAt ? Date.parse(left.createdAt) : 0;
+      const rightTime = right.createdAt ? Date.parse(right.createdAt) : 0;
+      return rightTime - leftTime;
+    })[0];
+}
+
+function getTradeHistoryUrl() {
+  return '/pages/trade/history';
+}
+
 module.exports = {
   buildPurchasePayload,
   describeTradeRequestError,
+  findLatestPurchaseForProduct,
   getTradeApiBases,
+  getRecentRecordIcon,
+  getTradeHistoryUrl,
   parseMoneyInput,
   parseQuantityInput,
   requestWithFallback

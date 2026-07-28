@@ -11,6 +11,7 @@ public class StockRecord {
     private int changeQuantity;
     private int afterQuantity;
     private String sourceOrderNo;
+    private String reason;
     private LocalDateTime createdAt;
 
     public String getType() {
@@ -75,6 +76,14 @@ public class StockRecord {
 
     public void setSourceOrderNo(String sourceOrderNo) {
         this.sourceOrderNo = sourceOrderNo;
+    }
+
+    public String getReason() {
+        return reason;
+    }
+
+    public void setReason(String reason) {
+        this.reason = reason;
     }
 
     public LocalDateTime getCreatedAt() {

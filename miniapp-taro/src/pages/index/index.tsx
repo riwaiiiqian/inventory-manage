@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { View, Text, Button, Input } from '@tarojs/components';
-import Taro from '@tarojs/taro';
+import Taro, { useDidShow } from '@tarojs/taro';
 import './index.scss';
 
 const {
   buildPurchasePayload,
   describeTradeRequestError,
+  getRecentRecordIcon,
   parseMoneyInput,
   parseQuantityInput
 } = require('./purchase-utils');
@@ -22,6 +23,7 @@ type RecentRecord = {
   type: string;
   amount: string;
   time: string;
+  empty?: boolean;
 };
 
 type DashboardResponse = {
@@ -49,7 +51,7 @@ type PurchaseForm = {
 const defaultTradeCards: DashboardCard[] = [
   { label: '库存金额', value: '¥0', trend: '等待入库' },
   { label: '今日销售', value: '¥0', trend: '待接入' },
-  { label: '总库存', value: '0', trend: '0 个商品' },
+  { label: '总库存', value: '0', trend: '0 件物品' },
   { label: '采购记录', value: '0', trend: '已入库' }
 ];
 
@@ -60,7 +62,7 @@ const homeCards = [
 ];
 
 const defaultRecords: RecentRecord[] = [
-  { title: '还没有采购记录', type: '采购入库', amount: '去新增', time: '' }
+  { title: '暂无出入库记录', type: '先新增一条记录', amount: '去新增', time: '', empty: true }
 ];
 
 const quickActions = ['采购入库', '销售出库', '新增家庭物品', '新增提醒'];
@@ -166,9 +168,9 @@ export default function Index() {
     }
   };
 
-  useEffect(() => {
+  useDidShow(() => {
     void loadTradeDashboard();
-  }, []);
+  });
 
   const updatePurchaseForm = (field: keyof PurchaseForm, value: string) => {
     setPurchaseForm((current) => ({
@@ -196,7 +198,7 @@ export default function Index() {
     const unitCostValue = parseMoneyInput(purchaseForm.unitCost);
 
     if (!productName) {
-      Taro.showToast({ title: '先填商品名称', icon: 'none' });
+      Taro.showToast({ title: '先填物品名称', icon: 'none' });
       return;
     }
 
@@ -252,6 +254,11 @@ export default function Index() {
           return;
         }
 
+        if (action === '销售出库') {
+          openSale();
+          return;
+        }
+
         if (action) {
           showReservedToast(action);
         }
@@ -281,6 +288,10 @@ export default function Index() {
     void Taro.navigateTo({ url: '/pages/trade/history' });
   };
 
+  const openSale = () => {
+    void Taro.navigateTo({ url: '/pages/trade/sale' });
+  };
+
   return (
     <View className="page">
       <View className="hero">
@@ -308,7 +319,7 @@ export default function Index() {
 
       <View className="search-row">
         <Text className="search-icon">⌕</Text>
-        <Text className="search-placeholder">搜索商品、物品、单据</Text>
+        <Text className="search-placeholder">搜索物品、单据</Text>
         <Button className="filter-button" onClick={() => showReservedToast('筛选')}>
           ≡
         </Button>
@@ -348,8 +359,10 @@ export default function Index() {
       </View>
       <View className="record-list">
         {recentRecords.map((record) => (
-          <View className="record-card" key={`${record.title}-${record.time || record.amount}`}>
-            <View className="thumb">{record.title.slice(0, 1)}</View>
+          <View className={record.empty ? 'record-card record-empty' : 'record-card'} key={`${record.title}-${record.time || record.amount}`}>
+            <View className={record.empty ? 'thumb muted' : 'thumb'}>
+              {getRecentRecordIcon(record)}
+            </View>
             <View className="record-main">
               <Text className="record-title">{record.title}</Text>
               <Text className="record-desc">
@@ -376,7 +389,7 @@ export default function Index() {
 
             <View className="form-grid">
               <View className="field">
-                <Text className="field-label">商品名称</Text>
+                <Text className="field-label">物品名称</Text>
                 <Input
                   className="field-input"
                   placeholder="例如 蓝牙耳机"

@@ -213,6 +213,15 @@
   font-weight: 900;
 }
 
+.thumb.muted {
+  color: #64748b;
+  background: #f1f5f9;
+}
+
+.record-empty {
+  box-shadow: none;
+}
+
 .record-main {
   flex: 1;
   min-width: 0;
